@@ -1,5 +1,5 @@
 {
-  "sites_count": 68,
+  "sites_count": 67,
   "wallpaper": "https://bingw.jasonzeng.dev/?index=random",
   "logo": "./img/logo.gif",
   "homeLogo": "./img/logo.gif",
@@ -28,18 +28,6 @@
       },
       "changeable": 1,
       "ext": "publish@https://huangguo5.com,https://huangguo3.com,https://huangguoai.pages.dev,https://huangguoai.github.io,https://gitlab.com/huangguo/huangguo/-/raw/main/README.md,https://huangguo4.com,https://huangguoai.ai;hosts@https://thu.huxrzdjnv.cc,https://hgai5.com;mail@huangguoaiai@gmail.com"
-    },
-    {
-      "key": "py_airen",
-      "name": "\ud83c\udfac2048\u77ed\u5267\u1d56\u02b8\uff5c\u77ed\u5267",
-      "type": 3,
-      "api": "./py/airen.py",
-      "ext": "hosts@https://mdcmai2.xyz,https://mdcmai3.xyz,https://mdcmai4.xyz,https://mdcmai5.xyz,https://madouai.xyz",
-      "style": {
-        "type": "rect",
-        "ratio": 1
-      },
-      "changeable": 1
     },
     {
       "key": "py_huangdou",
@@ -1246,6 +1234,19 @@
     "https://lf1-cdn-tos.bytegoofy.com/obj/tos-cn-i-dy/455ccf9e8ae744378118e4bd289288dd"
   ],
   "sites_off": [
+    {
+      "key": "py_airen",
+      "name": "\ud83c\udfac2048\u77ed\u5267\u1d56\u02b8\uff5c\u77ed\u5267",
+      "type": 3,
+      "api": "./py/airen.py",
+      "ext": "hosts@https://mdcmai2.xyz,https://mdcmai3.xyz,https://mdcmai4.xyz,https://mdcmai5.xyz,https://madouai.xyz",
+      "style": {
+        "type": "rect",
+        "ratio": 1
+      },
+      "changeable": 1,
+      "off_reason": "\u7ad9\u65b9 API \u5931\u6548(2026-12-06)\uff1a/api/v1/* \u5168\u8fd4\u56de SPA \u5916\u58f3\uff0c\u5217\u8868\u4e0e\u64ad\u653e\u5747\u4e0d\u53ef\u7528\uff1b\u4fdd\u7559\u6e90\u6587\u4ef6\u5f85\u6062\u590d"
+    },
     {
       "key": "\u805a\u5408",
       "name": "\ud83d\udcf1\u805a\u5408\u02b2\u02e2\u1d52\u207f\uff5c\u591c\u665a",

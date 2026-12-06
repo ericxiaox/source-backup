@@ -111,7 +111,11 @@ class Spider(Spider):
             h["Cache-Control"] = "no-cache"
             r = self.session.get(url, headers=h, timeout=8, verify=False)
             body = r.content.decode("utf-8", "ignore")
-            return r.status_code == 200 and "hg-drama-card" in body and "51\u77ed\u5267" in body[:4000]
+            # 2026-12-06\uff1a\u7ad9\u65b9\u628a <title> \u52a0\u957f\uff0c\u7ad9\u540d\u9996\u6b21\u51fa\u73b0\u5728\u6b63\u6587\u7b2c 4679 \u5b57\u7b26\uff0c
+            # \u539f body[:4000] \u5224\u636e\u628a\u6d3b\u57df 873f8.dikclehn.cc \u8bef\u5224\u6210\u6b7b\u57df\u3002
+            # \u6539\u4ee5\u7ad9\u65b9\u4e13\u6709\u5bb9\u5668 hg-card-grid + \u5361\u7247\u6570\u4e3a\u5f62\u6001\u5224\u636e\uff0c\u7ad9\u540d\u524d\u7a97\u53e3\u653e\u5bbd\u5230 20000\u3002
+            return (r.status_code == 200 and "hg-card-grid" in body
+                    and body.count("hg-drama-card") >= 5 and "51\u77ed\u5267" in body[:20000])
         except Exception:
             return False
 
@@ -125,6 +129,33 @@ class Spider(Spider):
             jump_url = m.group(1)
             jump = self.session.get(jump_url, headers=self.headers, timeout=10, verify=False).text
             jump_host = urllib.parse.urlparse(jump_url).netloc.lower()
+            # 2026-12-06\uff1a\u53d1\u5e03\u9875\u8df3\u677f\u5df2\u6362\u6210 JSON \u914d\u7f6e\u63a5\u53e3 /redirect/config
+            # \uff08data \u91cc\u7684 app_url / domain / backup_domain / main / permanent \u7b49\uff09\uff0c
+            # \u65e7\u7684 Base64.decode \u9875\u9762\u5f62\u6001\u8fd8\u5728\uff0c\u4f46\u5df2\u4e0d\u518d\u51fa\u73b0\u5728\u73b0\u884c\u8df3\u677f\u4e0a\u3002
+            try:
+                cfg = self.session.get("https://" + jump_host + "/redirect/config",
+                                       headers=self.headers, timeout=10, verify=False).json()
+                urls = []
+                def _collect(o):
+                    if isinstance(o, str):
+                        if o.startswith("http") and not re.search(
+                                r'(t\.me|x\.com|twitter|facebook|zydjznect|jsdelivr|google)', o, re.I):
+                            u = o if o.endswith("/") else o + "/"
+                            if u not in urls:
+                                urls.append(u)
+                    elif isinstance(o, dict):
+                        for v in o.values():
+                            _collect(v)
+                    elif isinstance(o, list):
+                        for v in o:
+                            _collect(v)
+                _collect((cfg or {}).get("data") or {})
+                print("[51\u77ed\u5267] \u53d1\u5e03\u914d\u7f6e\u62bd\u5230 %d \u4e2a\u5019\u9009\u57df" % len(urls))
+                for u in urls[:12]:
+                    if self._alive(u):
+                        return u
+            except Exception as e:
+                print("[51\u77ed\u5267] \u53d1\u5e03\u914d\u7f6e\u89e3\u6790\u5931\u8d25: %s" % e)
             m = re.search(r'Base64\.decode\(["\']([^"\']+)["\']\)', jump, re.I)
             if not m:
                 return ""
@@ -390,6 +421,24 @@ class Spider(Spider):
     def isVideoFormat(self, url):
         return bool(re.search(r"\.(m3u8|mp4|m4v|ts)(\?|$)", str(url), re.I))
 
+    def _play_api(self, sid, ep):
+        """2026-12-06\uff1a\u7ad9\u65b9\u628a\u76f4\u94fe\u4ece SSR \u632a\u5230 /api/videos/:id/play?ep=N&page_texts=0\u3002
+        \u8fd4\u56de data.video_url\uff08m3u8\uff0c\u5e26 auth_key \u65f6\u6548\u7968\u636e\uff09\uff1b\u9875\u9762 videoSrc \u5df2\u6052\u7a7a\u3002"""
+        try:
+            u = (self.host.rstrip("/") + "/api/videos/" + urllib.parse.quote(str(sid))
+                 + "/play?ep=%d&page_texts=0" % int(ep))
+            r = self.session.get(u, headers=self.headers, timeout=12, verify=False)
+            if r.status_code != 200:
+                return ""
+            d = (r.json() or {}).get("data") or {}
+            src = str(d.get("video_url") or "")
+            if src and not src.startswith("http"):
+                src = self._fix(src)
+            return src.replace("\\u0026", "&")
+        except Exception as e:
+            print("[51\u77ed\u5267] \u64ad\u653e\u63a5\u53e3\u5931\u8d25: %s" % e)
+            return ""
+
     def playerContent(self, flag, id, vipFlags):
         url = str(id or "").replace("\\u002F", "/").replace("\\/", "/")
         ret = {"parse": 0, "url": url, "header": json.dumps(self.headers, ensure_ascii=False)}
@@ -417,17 +466,20 @@ class Spider(Spider):
             hit = slot.get(str(ep))
             if hit and time.time() - hit[0] < _EP_TTL:
                 src = hit[1]
+            now = time.time()
             if not src:
+                src = self._play_api(sid, ep)
+            if not src:
+                # SSR \u65e7\u5f62\u6001\u515c\u5e95\uff08\u5f53\u524d\u9875\u9762 videoSrc \u6052\u7a7a\uff0c\u7559\u7740\u9632\u7ad9\u65b9\u56de\u9000\uff09
                 d = self._initial(self._req(self._ep_url(sid, ep)))
                 src = str(d.get("videoSrc") or (d.get("epPlaySrcs") or {}).get(str(ep)) or "")
                 src = src.replace("\\u0026", "&")
-                now = time.time()
                 for k, v in (d.get("epPlaySrcs") or {}).items():
                     if v:
                         slot[str(k)] = (now, str(v).replace("\\u0026", "&"))
-                _EP_CACHE[sid] = slot
-                if src:
-                    slot[str(ep)] = (now, src)
+            if src:
+                slot[str(ep)] = (now, src)
+            _EP_CACHE[sid] = slot
             if not src:
                 print("[51\u77ed\u5267] %s \u7b2c%d\u96c6\u65e0\u76f4\u94fe\uff0c\u4e0d\u505a\u515c\u5e95\u4e32\u96c6" % (sid, ep))
                 return ret
