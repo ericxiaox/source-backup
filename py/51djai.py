@@ -1,5 +1,5 @@
 # coding=utf-8
-"""TEMP DIAGNOSTIC BUILD - 2026-12-07. Restore from backup after diagnosis."""
+"""TEMP DIAGNOSTIC v2 - 2026-12-07. Restore from backup after diagnosis."""
 import sys
 import json
 import re
@@ -14,27 +14,19 @@ def _mark(k, v):
 
 
 try:
-    _mark("PY", ".".join(str(x) for x in sys.version_info[:3]))
-except Exception as _e:
-    _mark("PY", "ERR:" + type(_e).__name__)
-
-try:
     import requests
-    _mark("REQ", "ok")
 except Exception as _e:
     requests = None
     _mark("REQ", "FAIL:" + type(_e).__name__)
 
 try:
     from pyquery import PyQuery as pq
-    _mark("PQ", "ok")
 except Exception as _e:
     pq = None
     _mark("PQ", "FAIL:" + type(_e).__name__)
 
 try:
     from base.spider import Spider as _Base
-    _mark("BASE", "ok")
 except Exception as _e:
     _mark("BASE", "FAIL:" + type(_e).__name__)
 
@@ -44,57 +36,55 @@ except Exception as _e:
         def fetch(self, url, headers=None, timeout=10, verify=False, **kw):
             return None
 
-        def getProxyUrl(self):
-            return ""
-
 
 UA = "Mozilla/5.0 (Linux; Android 16; Pixel 8) AppleWebKit/537.36 Chrome/143.0.0.0 Mobile Safari/537.36"
 FALLBACK = ["https://873f8.dikclehn.cc/", "https://ceiling.sysrycady.com/"]
 DIAG_CLASSES = [{"type_id": "diag", "type_name": "DIAG"}]
+NAME = "\u0035\u0031\u77ed\u5267"
 
 
 class Spider(_Base):
     def getName(self):
-        return "51DJ-DIAG"
+        return "51DJ-DIAG2"
 
     def init(self, extend=""):
         self.headers = {"User-Agent": UA}
         self.host = FALLBACK[0]
+        html = ""
         try:
-            self.session = requests.Session() if requests else None
-            _mark("SESSION", "ok" if self.session else "none")
+            r = requests.get(FALLBACK[0], headers=self.headers, timeout=12, verify=False)
+            _mark("CODE", str(r.status_code))
+            html = r.text
+            _mark("LEN", str(len(html)))
         except Exception as _e:
-            self.session = None
-            _mark("SESSION", "FAIL:" + type(_e).__name__)
+            _mark("GET", "FAIL:" + type(_e).__name__ + ":" + str(_e)[:30])
 
-        # 1) direct requests.get homepage
-        try:
-            if requests:
-                r = requests.get(FALLBACK[0], headers=self.headers, timeout=10, verify=False)
-                _mark("RGET", str(r.status_code) + "/L" + str(len(r.content)))
-                _mark("GRID", "Y" if "hg-card-grid" in r.text else "N")
-            else:
-                _mark("RGET", "noreq")
-        except Exception as _e:
-            _mark("RGET", "FAIL:" + type(_e).__name__ + ":" + str(_e)[:40])
-
-        # 2) self.fetch from base.spider
-        try:
-            r2 = self.fetch(FALLBACK[0], headers=self.headers, timeout=10, verify=False)
-            if r2 is None:
-                _mark("FETCH", "none")
-            else:
-                _mark("FETCH", str(r2.status_code) + "/L" + str(len(r2.content)))
-        except Exception as _e:
-            _mark("FETCH", "FAIL:" + type(_e).__name__ + ":" + str(_e)[:40])
-
-        # 3) publish page
-        try:
-            if requests:
-                r3 = requests.get("https://51dj20.com/", headers=self.headers, timeout=10, verify=False)
-                _mark("PUB", str(r3.status_code) + "/L" + str(len(r3.content)))
-        except Exception as _e:
-            _mark("PUB", "FAIL:" + type(_e).__name__ + ":" + str(_e)[:40])
+        if html:
+            try:
+                _mark("GRID", "Y" if "hg-card-grid" in html else "N")
+            except Exception as _e:
+                _mark("GRID", "ERR:" + type(_e).__name__)
+            try:
+                _mark("CN", str(html.count("hg-drama-card")))
+            except Exception as _e:
+                _mark("CN", "ERR:" + type(_e).__name__)
+            try:
+                _mark("NAME", "Y" if NAME in html[:20000] else "N")
+            except Exception as _e:
+                _mark("NAME", "ERR:" + type(_e).__name__)
+            try:
+                alive = ("hg-card-grid" in html and html.count("hg-drama-card") >= 5
+                         and NAME in html[:20000])
+                _mark("ALIVE", "Y" if alive else "N")
+            except Exception as _e:
+                _mark("ALIVE", "ERR:" + type(_e).__name__)
+            try:
+                n = len(pq(html)(".hg-card-grid .hg-drama-card"))
+                _mark("PARSE", str(n))
+            except Exception as _e:
+                _mark("PARSE", "ERR:" + type(_e).__name__)
+        else:
+            _mark("HTML", "empty")
 
     def _diag_list(self):
         out = []
@@ -129,7 +119,4 @@ class Spider(_Base):
         return [404, "text/plain", "", {}]
 
     def destroy(self):
-        try:
-            self.session.close()
-        except Exception:
-            pass
+        pass
