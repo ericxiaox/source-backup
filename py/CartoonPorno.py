@@ -98,9 +98,7 @@ class Spider(BaseSpider):
             link = self._build_url(ds, di, du, dq)
             # \u5c01\u9762: data-src
             pm = re.search(r'data-src=["\']([^"\']+)["\']', blk)
-            pic = pm.group(1) if pm else ""
-            if pic.startswith("//"):
-                pic = "https:" + pic
+            pic = self._fix_pic(pm.group(1) if pm else "")
             # \u65f6\u957f
             tm = re.search(r'<span class="item-time">([^<]+)</span>', blk)
             remark = tm.group(1).strip() if tm else ""
@@ -112,6 +110,25 @@ class Spider(BaseSpider):
                 "vod_link": link,
             })
         return out
+
+    # \u9875\u9762 data-src \u7528\u7684\u65e7\u56fe\u5e8a\u57df\u5df2\u5e9f\uff08\u8fd4\u56de CF \u6311\u6218/\u975e\u56fe\u7247\uff09\uff1b
+    # \u5b98\u65b9 JS \u914d\u7f6e\u91cc\u7ed9\u7684\u53ef\u7528\u56fe\u5e8a\u8282\u70b9\u662f cdn-pic.cartoonporno.cc\uff0c\u8def\u5f84\u539f\u6837\u6cbf\u7528\u3002
+    _IMG_CDN = "https://cdn-pic.cartoonporno.cc"
+    _DEAD_IMG_HOSTS = ("vcwinford.cc",)
+
+    @classmethod
+    def _fix_pic(cls, pic):
+        """\u7edf\u4e00\u56fe\u5e8a\uff1a\u8865\u534f\u8bae + \u5e9f\u57df\u6362\u5b98\u65b9 CDN\uff1b\u7a7a\u503c\u539f\u6837\u8fd4\u56de\u3002"""
+        pic = str(pic or "").strip()
+        if not pic:
+            return ""
+        if pic.startswith("//"):
+            pic = "https:" + pic
+        if any(h in pic for h in cls._DEAD_IMG_HOSTS):
+            m = re.search(r"(/t/[^?\"']+)", pic)
+            if m:
+                return cls._IMG_CDN + m.group(1)
+        return pic
 
     @staticmethod
     def _unescape(s):
@@ -212,10 +229,8 @@ class Spider(BaseSpider):
                     try:
                         jd = json.loads(jm.group(1))
                         name = jd.get("name") or name
-                        pic = jd.get("thumbnailUrl") or pic
+                        pic = self._fix_pic(jd.get("thumbnailUrl") or pic)
                         content = jd.get("description") or content
-                        if pic.startswith("//"):
-                            pic = "https:" + pic
                     except Exception:
                         pass
                 if not name:
