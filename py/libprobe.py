@@ -1,5 +1,5 @@
 # coding=utf-8
-"""TEMP DIAGNOSTIC - library probe on real device. 2026-12-07. Delete after probe."""
+"""TEMP DIAGNOSTIC v2 - big synthetic page parse probe. 2026-12-07. Delete after probe."""
 import sys
 
 DIAG = []
@@ -10,6 +10,58 @@ def _mark(k, v):
 
 
 _mark("PY", sys.version_info[0])
+try:
+    from pyquery import PyQuery as pq
+    _mark("PQIMP", "ok")
+except Exception as _e:
+    pq = None
+    _mark("PQIMP", "FAIL:" + type(_e).__name__)
+try:
+    from lxml import etree
+    _mark("LXIMP", "ok")
+except Exception as _e:
+    etree = None
+    _mark("LXIMP", "FAIL:" + type(_e).__name__)
+try:
+    from bs4 import BeautifulSoup
+    _mark("BSIMP", "ok")
+except Exception as _e:
+    BeautifulSoup = None
+    _mark("BSIMP", "FAIL:" + type(_e).__name__)
+
+# \u5408\u6210\u5927\u9875\u9762\uff1a\u7eaf\u91cd\u590d div/span \u6807\u7b7e\uff0c\u65e0\u4efb\u4f55\u7ad9\u70b9\u5185\u5bb9
+UNIT = '<div class="hg-card"><span class="hg-t">abcdefghijklmnopqrstuvwxyz</span></div>'
+
+
+def _big(n):
+    return "<html><body>" + UNIT * n + "</body></html>"
+
+
+for n in (40, 400, 1200):
+    html = _big(n)
+    tag = "N" + str(len(html) // 1024) + "K"
+    if pq is not None:
+        try:
+            d = pq(html)
+            sel = d(".hg-card")
+            _mark("PQ" + tag, "ok/" + str(len(sel)))
+        except Exception as _e:
+            _mark("PQ" + tag, "ERR:" + type(_e).__name__)
+    if etree is not None:
+        try:
+            root = etree.HTML(html)
+            r = root.xpath('//div[@class="hg-card"]')
+            _mark("LX" + tag, "ok/" + str(len(r)))
+        except Exception as _e:
+            _mark("LX" + tag, "ERR:" + type(_e).__name__)
+    if BeautifulSoup is not None:
+        try:
+            s = BeautifulSoup(html, "html.parser")
+            r = s.find_all("div", class_="hg-card")
+            _mark("BS" + tag, "ok/" + str(len(r)))
+        except Exception as _e:
+            _mark("BS" + tag, "ERR:" + type(_e).__name__)
+
 try:
     from base.spider import Spider as _Base
 except Exception as _e:
@@ -22,91 +74,12 @@ except Exception as _e:
             return None
 
 
-SAMPLE = '<html><body><div class="a"><span class="t">Hello</span></div><div class="a"><span class="t">World</span></div></body></html>'
-
-# --- pyquery: import / construct / select / attr / text / items / eq ---
-try:
-    from pyquery import PyQuery as pq
-    _mark("PQIMP", "ok")
-    try:
-        d = pq(SAMPLE)
-        _mark("PQINIT", "ok")
-    except Exception as _e:
-        _mark("PQINIT", "ERR:" + type(_e).__name__)
-    try:
-        sel = pq(SAMPLE)(".a")
-        _mark("PQSEL", str(len(sel)))
-    except Exception as _e:
-        _mark("PQSEL", "ERR:" + type(_e).__name__)
-    try:
-        n = 0
-        for _c in pq(SAMPLE)(".a").items():
-            n += 1
-        _mark("PQITEM", str(n))
-    except Exception as _e:
-        _mark("PQITEM", "ERR:" + type(_e).__name__)
-    try:
-        v = pq(SAMPLE)(".t").eq(0).text()
-        _mark("PQTEXT", "ok" if len(str(v)) > 0 else "empty")
-    except Exception as _e:
-        _mark("PQTEXT", "ERR:" + type(_e).__name__)
-except Exception as _e:
-    _mark("PQIMP", "FAIL:" + type(_e).__name__)
-
-# --- lxml: import / HTML / xpath / attr / text ---
-try:
-    from lxml import etree
-    _mark("LXMLIMP", "ok")
-    try:
-        root = etree.HTML(SAMPLE)
-        _mark("LXMLHTML", "ok" if root is not None else "none")
-    except Exception as _e:
-        _mark("LXMLHTML", "ERR:" + type(_e).__name__)
-    try:
-        root = etree.HTML(SAMPLE)
-        r = root.xpath('//div[@class="a"]')
-        _mark("LXMLXP", str(len(r)))
-    except Exception as _e:
-        _mark("LXMLXP", "ERR:" + type(_e).__name__)
-    try:
-        root = etree.HTML(SAMPLE)
-        r = root.xpath('//span[@class="t"]/text()')
-        _mark("LXMLTXT", str(len(r)))
-    except Exception as _e:
-        _mark("LXMLTXT", "ERR:" + type(_e).__name__)
-except Exception as _e:
-    _mark("LXMLIMP", "FAIL:" + type(_e).__name__)
-
-# --- bs4: import / html.parser / lxml parser / find_all ---
-try:
-    from bs4 import BeautifulSoup
-    _mark("BS4IMP", "ok")
-    try:
-        s = BeautifulSoup(SAMPLE, "html.parser")
-        _mark("BS4HP", str(len(s.find_all("div"))))
-    except Exception as _e:
-        _mark("BS4HP", "ERR:" + type(_e).__name__)
-    try:
-        s = BeautifulSoup(SAMPLE, "lxml")
-        _mark("BS4LX", str(len(s.find_all("div"))))
-    except Exception as _e:
-        _mark("BS4LX", "ERR:" + type(_e).__name__)
-except Exception as _e:
-    _mark("BS4IMP", "FAIL:" + type(_e).__name__)
-
-# --- Crypto (pycryptodome) ---
-try:
-    from Crypto.Cipher import AES
-    _mark("CRYPTO", "ok")
-except Exception as _e:
-    _mark("CRYPTO", "FAIL:" + type(_e).__name__)
-
 DIAG_CLASSES = [{"type_id": "probe", "type_name": "PROBE"}]
 
 
 class Spider(_Base):
     def getName(self):
-        return "LIB-PROBE"
+        return "LIB-PROBE2"
 
     def init(self, extend=""):
         self.headers = {}
