@@ -14,3 +14,7 @@ source_local.json
 __pycache__/
 *.pyc
 .probe/
+
+# 运行缓存（不下发；避免管理台「未推送」计数把它当成待推送改动）
+py/.hani.cache.json
+py/.hani.dev
