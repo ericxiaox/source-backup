@@ -1,19 +1,11 @@
 {
-  "sites_count": 68,
+  "sites_count": 67,
   "wallpaper": "https://bingw.jasonzeng.dev/?index=random",
   "logo": "./img/logo.gif",
   "homeLogo": "./img/logo.gif",
   "warningText": "\u4e13\u5c5e\u5305 v0.1 \u00b7 \u81ea\u7528",
   "spider": "",
   "sites": [
-    {
-      "key": "py_libprobe",
-      "name": "\ud83d\udd27\u5e93\u63a2\u6d4b\u1d56\u02b8\uff5c\u5de5\u5177",
-      "type": 3,
-      "api": "./py/libprobe.py",
-      "searchable": 1,
-      "quickSearch": 1
-    },
     {
       "key": "py_\u76f4\u64ad",
       "name": "\ud83d\udcfa\u76f4\u64ad\u1d56\u02b8\uff5c\u76f4\u64ad",
