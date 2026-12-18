@@ -150,7 +150,10 @@ class Spider(BaseSpider):
         if not html:
             return items
 
-        blocks = re.findall(r'<div[^>]*class="[^"]*video[^"]*"[^>]*>(.*?)</div>', html, re.DOTALL)
+        # 2026-12-17 \u4fee\uff1a\u7ad9\u70b9\u5361\u7247\u5df2\u6539\u4e3a <article class="vod-card"> \u7ed3\u6784
+        blocks = re.findall(r'<article[^>]*class="[^"]*vod-card[^"]*"[^>]*>(.*?)</article>', html, re.DOTALL)
+        if not blocks:
+            blocks = re.findall(r'<div[^>]*class="[^"]*video[^"]*"[^>]*>(.*?)</div>', html, re.DOTALL)
         if not blocks:
             blocks = re.findall(r'<div[^>]*class="[^"]*(?:video-item|thumb|item|col-video)[^"]*"[^>]*>(.*?)</div>', html, re.DOTALL)
 
@@ -162,17 +165,19 @@ class Spider(BaseSpider):
             if '/vod/detail/' not in href and '/vod/' not in href:
                 continue
 
-            title_match = re.search(r'<a[^>]*title="([^"]*)"', block)
-            title = title_match.group(1) if title_match else ""
-            if not title:
-                title_match = re.search(r'<a[^>]*>([^<]+)</a>', block)
-                title = title_match.group(1).strip() if title_match else ""
+            # \u6807\u9898\u4f18\u5148\u53d6 vod-title \u7684 title \u5c5e\u6027\uff0c\u518d\u9000\u5230\u6587\u672c
+            title_match = re.search(r'<a[^>]*class="[^"]*vod-title[^"]*"[^>]*title="([^"]*)"', block)
+            if not title_match:
+                title_match = re.search(r'<a[^>]*class="[^"]*vod-title[^"]*"[^>]*>([^<]+)</a>', block)
+            if not title_match:
+                title_match = re.search(r'<a[^>]*title="([^"]*)"', block)
+            title = title_match.group(1).strip() if title_match else ""
             title = re.sub(r'\s+', ' ', title).strip()
 
-            img_match = re.search(r'<img[^>]*(?:data-src|src)="([^"]+)"', block)
+            img_match = re.search(r'<img[^>]*(?:data-src|data-original|src)="([^"]+)"', block)
             pic = img_match.group(1) if img_match else ""
 
-            remark_match = re.search(r'<span[^>]*class="[^"]*(?:overlay|views|duration|meta|badge)[^"]*"[^>]*>([^<]*)</span>', block)
+            remark_match = re.search(r'<span[^>]*class="[^"]*(?:badge|overlay|views|duration|meta)[^"]*"[^>]*>([^<]*)</span>', block)
             remark = remark_match.group(1).strip() if remark_match else ""
 
             if title:

@@ -402,8 +402,25 @@ class Spider(BaseSpider):
 
     def _get(self, path):
         url = path if path.startswith('http') else self.host + path
-        return requests.get(url, headers=self.headers, proxies=self.proxies,
-                            timeout=15, verify=False)
+        r = requests.get(url, headers=self.headers, proxies=self.proxies,
+                         timeout=15, verify=False)
+        # 2026-12-18 \u4fee\uff1a\u7ad9\u70b9\u6574\u9875\u5957 atob \u58f3(document.write(decodeURIComponent(atob("..."))))\uff0c
+        # \u5916\u58f3 0 \u94fe\u63a5 \u2192 \u9996\u9875/\u5206\u7c7b\u5168\u7a7a\u3002\u89e3\u5f00\u540e\u5199\u56de _content\uff0c\u4e0b\u6e38 .text \u81ea\u52a8\u5f97\u6b63\u6587\uff0c\u89e3\u6790\u6b63\u5219\u65e0\u9700\u52a8\u3002
+        try:
+            _t = r.text or ''
+            if 'atob(' in _t and 'document.write' in _t and len(_t) < 400000:
+                import base64 as _b64
+                from urllib.parse import unquote as _uq
+                _m = re.search(r'atob\(["\']([A-Za-z0-9+/=]{1000,})["\']\)', _t)
+                if _m:
+                    _blob = re.sub(r'\s+', '', _m.group(1))
+                    _blob += '=' * (-len(_blob) % 4)
+                    _dec = _uq(_b64.b64decode(_blob).decode('utf-8', 'ignore'))
+                    if '</a>' in _dec and ('vod/type' in _dec or 'vod/play' in _dec or 'thumbnail' in _dec):
+                        r._content = _dec.encode('utf-8')
+        except Exception:
+            pass
+        return r
 
     @staticmethod
     def _parse_items(html_text):

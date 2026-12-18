@@ -1,5 +1,5 @@
 {
-  "sites_count": 65,
+  "sites_count": 60,
   "wallpaper": "https://bingw.jasonzeng.dev/?index=random",
   "logo": "./img/logo.gif",
   "homeLogo": "./img/logo.gif",
@@ -445,32 +445,10 @@
       "changeable": 1
     },
     {
-      "key": "py_91rb",
-      "name": "\ud83c\udf1991\u70ed\u7206\u1d56\u02b8\uff5c\u591c\u665a",
-      "type": 3,
-      "api": "./py/91rb.py",
-      "style": {
-        "type": "rect",
-        "ratio": 1
-      },
-      "changeable": 1
-    },
-    {
       "key": "py_18jl",
       "name": "\ud83c\udf1918\u7981\u4e50\u56ed\u1d56\u02b8\uff5c\u591c\u665a",
       "type": 3,
       "api": "./py/18jl.py",
-      "style": {
-        "type": "rect",
-        "ratio": 1
-      },
-      "changeable": 1
-    },
-    {
-      "key": "py_avsj",
-      "name": "\ud83c\udf19AV\u8272\u754c\u1d56\u02b8\uff5c\u591c\u665a",
-      "type": 3,
-      "api": "./py/avsj.py",
       "style": {
         "type": "rect",
         "ratio": 1
@@ -566,17 +544,6 @@
       "changeable": 1
     },
     {
-      "key": "py_ywhs",
-      "name": "\ud83c\udf19\u5c24\u7269\u4f1a\u6240\u1d56\u02b8\uff5c\u591c\u665a",
-      "type": 3,
-      "api": "./py/ywhs.py",
-      "style": {
-        "type": "rect",
-        "ratio": 1
-      },
-      "changeable": 1
-    },
-    {
       "key": "py_qgav",
       "name": "\ud83c\udf19\u5f3a\u56fdAV\u1d56\u02b8\uff5c\u591c\u665a",
       "type": 3,
@@ -614,17 +581,6 @@
       "name": "\ud83c\udf19\u63a8\u7279\u6da9\u6da9\u1d56\u02b8\uff5c\u591c\u665a",
       "type": 3,
       "api": "./py/ttss.py",
-      "style": {
-        "type": "rect",
-        "ratio": 1
-      },
-      "changeable": 1
-    },
-    {
-      "key": "py_zxav",
-      "name": "\ud83c\udf19\u6700\u65b0AV\u1d56\u02b8\uff5c\u591c\u665a",
-      "type": 3,
-      "api": "./py/zxav.py",
       "style": {
         "type": "rect",
         "ratio": 1
@@ -702,17 +658,6 @@
       "name": "\ud83c\udf19\u7206\u8272\u1d56\u02b8\uff5c\u591c\u665a",
       "type": 3,
       "api": "./py/baose.py",
-      "style": {
-        "type": "rect",
-        "ratio": 1
-      },
-      "changeable": 1
-    },
-    {
-      "key": "py_365hl",
-      "name": "\ud83c\udf19365\u9ed1\u6599\u5f71\u9662\u1d56\u02b8\uff5c\u591c\u665a",
-      "type": 3,
-      "api": "./py/365hl.py",
       "style": {
         "type": "rect",
         "ratio": 1
@@ -1463,6 +1408,61 @@
       "ext": "publish@https://uaadizhi.com;hosts@https://www.uaa2601.com,https://www.uaa2602.com,https://www.uaa008.com,https://www.uaa2603.com,https://www.uaa2604.com,https://www.uaa2605.com,https://www.uaa2606.com,https://www.uaa2607.com,https://www.uaa2608.com,https://www.uaa2609.com,https://www.uaa2610.com",
       "vpn": "https://www.uaa.com",
       "off_reason": "\u7ad9\u65b9\u63a5\u53e3\u52a0\u767b\u5f55\u6001(2026-12-07)\uff1a\u5168\u90e8\u5019\u9009\u57df /api/** \u8fd4\u56de code=1/result=fail\uff0c\u7f51\u9875\u7aef Cloudflare \u8f6c\u5708\u9a8c\u8bc1\uff1bOK\u5f71\u89c6\u65e0\u6d4f\u89c8\u5668\u7ea7 JS \u9a8c\u8bc1\u80fd\u529b\uff0c\u533f\u540d\u53d6\u4e0d\u5230\u6570\u636e\u3002\u4fdd\u7559\u6e90\u6587\u4ef6\u5f85\u7ad9\u65b9\u53d6\u6d88\u9274\u6743"
+    },
+    {
+      "key": "py_91rb",
+      "name": "\ud83c\udf1991\u70ed\u7206\u1d56\u02b8\uff5c\u591c\u665a",
+      "type": 3,
+      "api": "./py/91rb.py",
+      "style": {
+        "type": "rect",
+        "ratio": 1
+      },
+      "changeable": 1
+    },
+    {
+      "key": "py_avsj",
+      "name": "\ud83c\udf19AV\u8272\u754c\u1d56\u02b8\uff5c\u591c\u665a",
+      "type": 3,
+      "api": "./py/avsj.py",
+      "style": {
+        "type": "rect",
+        "ratio": 1
+      },
+      "changeable": 1
+    },
+    {
+      "key": "py_ywhs",
+      "name": "\ud83c\udf19\u5c24\u7269\u4f1a\u6240\u1d56\u02b8\uff5c\u591c\u665a",
+      "type": 3,
+      "api": "./py/ywhs.py",
+      "style": {
+        "type": "rect",
+        "ratio": 1
+      },
+      "changeable": 1
+    },
+    {
+      "key": "py_zxav",
+      "name": "\ud83c\udf19\u6700\u65b0AV\u1d56\u02b8\uff5c\u591c\u665a",
+      "type": 3,
+      "api": "./py/zxav.py",
+      "style": {
+        "type": "rect",
+        "ratio": 1
+      },
+      "changeable": 1
+    },
+    {
+      "key": "py_365hl",
+      "name": "\ud83c\udf19365\u9ed1\u6599\u5f71\u9662\u1d56\u02b8\uff5c\u591c\u665a",
+      "type": 3,
+      "api": "./py/365hl.py",
+      "style": {
+        "type": "rect",
+        "ratio": 1
+      },
+      "changeable": 1
     }
   ]
 }

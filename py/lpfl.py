@@ -68,9 +68,11 @@ class Spider(BaseSpider):
 
     def categoryContent(self, tid, pg, filter, extend):
         page = str(pg) if pg else "1"
-        url = f"{self.host}/frim/index{tid}-{page}.html"
+        # 2026-12-17 \u4fee\uff1a\u65e7 /frim/index{tid}.html \u5df2\u5931\u6548(\u5bfc\u5230\u5bfc\u822a\u9875)\uff0c\u6539\u7528\u6807\u51c6 maccms \u8def\u5f84
         if page == "1":
-            url = f"{self.host}/frim/index{tid}.html"
+            url = f"{self.host}/index.php/vod/type/id/{tid}.html"
+        else:
+            url = f"{self.host}/index.php/vod/type/id/{tid}/page/{page}.html"
 
         try:
             res = self.fetch(url, headers=self.headers)
